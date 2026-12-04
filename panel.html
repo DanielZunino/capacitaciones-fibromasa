@@ -45,7 +45,7 @@ const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).
 const col = p => p === null ? '#90A4AE' : p >= .9 ? '#2E7D32' : p >= .7 ? '#F9A825' : '#C62828';
 const pct = (a, b) => b ? a / b : null, fp = p => p === null ? '—' : Math.round(p * 100) + '%';
 const bar = p => `<div class="bar"><i style="width:${p === null ? 0 : Math.round(p * 100)}%;background:${col(p)}"></i></div>`;
-let D = null, AUTH = null, vista = 'resumen', fPer = 'todos', fRep = 'Abierto', fSuc = '', q = '';
+let D = null, AUTH = null, vista = 'resumen', fPer = 'todos', fRep = 'Abierto', fSuc = '', q = '', fIns = '';
 const cleanRut = r => String(r || '').toUpperCase().replace(/[^0-9K]/g, '');
 const fmtRut = r => { r = cleanRut(r).replace(/^0+/, ''); return r.length < 2 ? r : r.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + r.slice(-1); };
 async function rutHash(rut) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cc|' + cleanRut(rut).replace(/^0+/, ''))); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
@@ -81,10 +81,10 @@ function pintar() {
 const u = D.user, P = D.personas, R = D.reportes, T = resumenDe(P, R);
 $('#app').innerHTML = `<div class="top"><img src="${LOGO}" alt="Fibromasa SpA"><div class="tt"><b>PANEL DE PREVENCIÓN</b><span>${esc(u.nombre)} · ${u.rol === 'admin' ? 'Administrador · todas las obras' : 'Jefatura · ' + esc(u.suc || 'todas las obras')}</span></div>
 <span style="font-size:12px;color:#6B7280">Datos al ${esc(D.act || '—')}</span><button class="lnk" id="ref">↻ Actualizar</button><a class="volver" href="./">⬅ Volver al portal</a><button class="lnk" id="sal">Cerrar sesión</button></div>
-<div class="wrap"><div class="tabs">${[['resumen', 'Resumen'], ['personas', 'Trabajadores']].concat(D.reportes.length ? [['reportes', 'Reportes', T.rep]] : []).map(([k, t, c]) => `<button class="tab${vista === k ? ' on' : ''}" data-v="${k}">${t}${c ? `<span class="ct">${c}</span>` : ''}</button>`).join('')}</div><div id="cont"></div></div>`;
+<div class="wrap"><div class="tabs">${[['resumen', 'Resumen'], ['personas', 'Trabajadores']].concat(D.pendientes ? [['inscripciones', 'Inscripciones', D.pendientes.length]] : []).concat(D.reportes.length ? [['reportes', 'Reportes', T.rep]] : []).map(([k, t, c]) => `<button class="tab${vista === k ? ' on' : ''}" data-v="${k}">${t}${c ? `<span class="ct">${c}</span>` : ''}</button>`).join('')}</div><div id="cont"></div></div>`;
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { vista = b.dataset.v; pintar(); });
 $('#ref').onclick = cargar; $('#sal').onclick = () => { if (!confirm('¿Cerrar sesión? Después tendrás que escribir tu clave de nuevo. Para volver a las charlas usa «Volver al portal».')) return; try { localStorage.removeItem('zg_cap_persona'); localStorage.removeItem('zg_cap_ruta'); localStorage.removeItem('zg_panel_cache'); sessionStorage.removeItem('zg_panel_auth'); } catch (e) {} AUTH = null; login(); };
-({ resumen: vResumen, personas: vPersonas, reportes: vReportes })[vista](T);
+({ resumen: vResumen, personas: vPersonas, inscripciones: vInscripciones, reportes: vReportes })[vista](T);
 }
 function vResumen(T) {
 const P = D.personas, R = D.reportes, sucs = [...new Set(P.map(p => p.s || '(sin obra)'))].sort();
@@ -123,6 +123,22 @@ $('#q').oninput = e => { q = e.target.value; clearTimeout(window.__t); window.__
 if ($('#suc')) $('#suc').onchange = e => { fSuc = e.target.value; vPersonas(); };
 enlazarFilas();
 }
+const bTipo = t => t === 'Temporero' ? '<span class="bdg" style="background:#FFF0E0;color:#B84A00">🍂 Temporero</span>' : t === 'Administrativo' ? '<span class="bdg gr">💼 Administrativo</span>' : '<span class="bdg ok">🏭 Planta</span>';
+function vInscripciones() {
+const L = (D.pendientes || []).filter(x => !fIns || (fIns === 'Temporero' ? x.t === 'Temporero' : x.t !== 'Temporero'));
+$('#cont').innerHTML = `<div class="card"><h3>📝 INSCRIPCIONES POR ACEPTAR</h3>
+<div class="filtros">${[['', 'Todas'], ['Planta', '🏭 Planta y administrativos'], ['Temporero', '🍂 Temporeros']].map(([k, t]) => `<button class="chip${fIns === k ? ' on' : ''}" data-fi="${k}">${t} (${(D.pendientes || []).filter(x => !k || (k === 'Temporero' ? x.t === 'Temporero' : x.t !== 'Temporero')).length})</button>`).join('')}</div>
+<p style="margin:0 0 10px;font-size:13px;color:#6B7280">También puede aceptarlas escribiendo <b>ACTIVO</b> en la columna SITUACION de la planilla de respuestas de su empresa. Personas que llenaron la Ficha de Inscripción y aún no pueden entrar a las charlas. Al aceptar, queda <b>ACTIVO</b> en la nómina y puede ingresar de inmediato con su RUT y su clave.</p>
+${L.map(x => `<div class="per"><div><div class="nm">${esc(x.n)}</div><div class="sb">${bTipo(x.t)} ${esc(x.r)} · ${esc(x.c || 'sin cargo')} · 📍 ${esc(x.s || '')}${x.f ? ' · inscrito el ' + esc(x.f) : ''}</div>${x.a ? `<div class="sb">🧭 ${esc(x.a)}${x.fu && !/^ninguna$/i.test(x.fu) ? ' · 🚦 ' + esc(x.fu) : ''}</div>` : ''}</div>
+<div class="bd"><button class="btn az" data-acep="${esc(x.r)}">✔ Activar</button><button class="btn" style="background:#ECEFF1" data-rech="${esc(x.r)}">Rechazar</button></div></div>`).join('') || '<div class="vacio">No hay inscripciones pendientes 🎉</div>'}</div>`;
+const enviar = (rut, estado, b) => { b.disabled = true; b.textContent = 'Guardando…';
+fetch(URL_API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'inscripcion', h: AUTH.h, k: AUTH.k, rut, estado }) })
+.then(() => { D.pendientes = D.pendientes.filter(x => x.r !== rut); pintar(); setTimeout(() => cargar(true), 4000); }).catch(() => { b.disabled = false; b.textContent = 'Reintentar'; }); };
+document.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => { fIns = b.dataset.fi; vInscripciones(); });
+document.querySelectorAll('[data-acep]').forEach(b => b.onclick = () => enviar(b.dataset.acep, 'ACTIVO', b));
+document.querySelectorAll('[data-rech]').forEach(b => b.onclick = () => { if (confirm('¿Rechazar esta inscripción? Quedará INACTIVO en la nómina.')) enviar(b.dataset.rech, 'INACTIVO', b); });
+}
+
 function vReportes() {
 const L = D.reportes.filter(r => fRep === 'todos' || (fRep === 'Abierto' ? r.estado !== 'Resuelto' : r.estado === 'Resuelto'));
 $('#cont').innerHTML = `<div class="filtros">${[['Abierto', 'Abiertos'], ['Resuelto', 'Resueltos'], ['todos', 'Todos']].map(([k, t]) => `<button class="chip${fRep === k ? ' on' : ''}" data-r="${k}">${t}</button>`).join('')}</div>

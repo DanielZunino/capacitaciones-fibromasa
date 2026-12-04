@@ -106,10 +106,10 @@ function fila(p) {
 const av = pct(p.ok, p.d), ind = p.ind === 'ok' ? '<span class="bdg ok">Inducción ✔</span>' : p.ind === 'renovar' ? `<span class="bdg warn">Inducción vence ${esc(p.iv)}</span>` : '<span class="bdg bad">Sin inducción</span>';
 return `<div class="per" data-p><div><div class="nm">${esc(p.n)}</div><div class="sb">${esc(p.c)} · ${esc(p.s)}${p.e ? ' · ' + esc(p.e) : ''}</div>
 <div class="av">${p.ok} de ${p.d} charlas ${bar(av)}</div></div><div class="bd">${ind}<span class="bdg ${p.ds44 ? 'ok' : 'gr'}">DS 44 ${p.ds44 ? '✔' : '—'}</span>
-${p.atr && p.atr.length ? `<span class="bdg bad">${p.atr.length} atrasada${p.atr.length > 1 ? 's' : ''} ▾</span>` : '<span class="bdg ok">Al día</span>'}<span class="bdg gr">${p.pts} pts</span></div>
+${p.atr && p.atr.length ? `<span class="bdg bad">${p.atr.length} atrasada${p.atr.length > 1 ? 's' : ''} ▾</span>` : '<span class="bdg ok">Al día</span>'}<span class="bdg gr">${p.pts} pts</span>${D.user.rol === 'admin' ? '<button class="btn" style="background:#FFF4D6;padding:3px 8px;font-size:12px" data-notp="' + esc(p.r) + '" data-n="' + esc(p.n) + '">✉ Notificar charla</button>' : ''}</div>
 ${p.atr && p.atr.length ? `<div class="atr">Atrasadas: ${p.atr.map(esc).join(' · ')}</div>` : ''}</div>`;
 }
-const enlazarFilas = () => document.querySelectorAll('[data-p]').forEach(e => e.onclick = () => e.classList.toggle('open'));
+const enlazarFilas = () => { document.querySelectorAll('[data-p]').forEach(e => e.onclick = () => e.classList.toggle('open')); document.querySelectorAll('[data-notp]').forEach(b => b.onclick = ev => { ev.stopPropagation(); notificar(b.dataset.n, '', b.dataset.notp); }); };
 function vPersonas() {
 const sucs = [...new Set(D.personas.map(p => p.s || '(sin obra)'))].sort();
 const F = { todos: () => true, sinind: p => p.ind === 'falta', atr: p => p.atr && p.atr.length, ds: p => !p.ds44, renovar: p => p.ind === 'renovar' };
@@ -130,15 +130,34 @@ $('#cont').innerHTML = `<div class="card"><h3>📝 INSCRIPCIONES POR ACEPTAR</h3
 <div class="filtros">${[['', 'Todas'], ['Planta', '🏭 Planta y administrativos'], ['Temporero', '🍂 Temporeros']].map(([k, t]) => `<button class="chip${fIns === k ? ' on' : ''}" data-fi="${k}">${t} (${(D.pendientes || []).filter(x => !k || (k === 'Temporero' ? x.t === 'Temporero' : x.t !== 'Temporero')).length})</button>`).join('')}</div>
 <p style="margin:0 0 10px;font-size:13px;color:#6B7280">También puede aceptarlas escribiendo <b>ACTIVO</b> en la columna SITUACION de la planilla de respuestas de su empresa. Personas que llenaron la Ficha de Inscripción y aún no pueden entrar a las charlas. Al aceptar, queda <b>ACTIVO</b> en la nómina y puede ingresar de inmediato con su RUT y su clave.</p>
 ${L.map(x => `<div class="per"><div><div class="nm">${esc(x.n)}</div><div class="sb">${bTipo(x.t)} ${esc(x.r)} · ${esc(x.c || 'sin cargo')} · 📍 ${esc(x.s || '')}${x.f ? ' · inscrito el ' + esc(x.f) : ''}</div>${x.a ? `<div class="sb">🧭 ${esc(x.a)}${x.fu && !/^ninguna$/i.test(x.fu) ? ' · 🚦 ' + esc(x.fu) : ''}</div>` : ''}</div>
-<div class="bd"><button class="btn az" data-acep="${esc(x.r)}">✔ Activar</button><button class="btn" style="background:#ECEFF1" data-rech="${esc(x.r)}">Rechazar</button></div></div>`).join('') || '<div class="vacio">No hay inscripciones pendientes 🎉</div>'}</div>`;
+<div class="bd"><button class="btn az" data-acep="${esc(x.r)}">✔ Activar</button><button class="btn" style="background:#ECEFF1" data-rech="${esc(x.r)}">Rechazar</button><button class="btn" style="background:#E3F2E1" data-reg="${esc(x.r)}">↻ Regenerar</button><button class="btn" style="background:#FFF4D6" data-not="${esc(x.r)}" data-n="${esc(x.n)}" data-w="${esc(x.w || '')}">✉ Notificar charla</button></div></div>`).join('') || '<div class="vacio">No hay inscripciones pendientes 🎉</div>'}</div>`;
 const enviar = (rut, estado, b) => { b.disabled = true; b.textContent = 'Guardando…';
 fetch(URL_API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'inscripcion', h: AUTH.h, k: AUTH.k, rut, estado }) })
 .then(() => { D.pendientes = D.pendientes.filter(x => x.r !== rut); pintar(); setTimeout(() => cargar(true), 4000); }).catch(() => { b.disabled = false; b.textContent = 'Reintentar'; }); };
 document.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => { fIns = b.dataset.fi; vInscripciones(); });
 document.querySelectorAll('[data-acep]').forEach(b => b.onclick = () => enviar(b.dataset.acep, 'ACTIVO', b));
+document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => regenerar(b));
+document.querySelectorAll('[data-not]').forEach(b => b.onclick = () => notificar(b.dataset.n, b.dataset.w, b.dataset.not));
 document.querySelectorAll('[data-rech]').forEach(b => b.onclick = () => { if (confirm('¿Rechazar esta inscripción? Quedará INACTIVO en la nómina.')) enviar(b.dataset.rech, 'INACTIVO', b); });
 }
 
+function regenerar(b) {
+  if (!confirm('¿Regenerar los datos de esta persona? Se vuelve a leer la nómina y se actualizan sus registros y carpetas. Úselo cuando haya cambiado algún dato.')) return;
+  const rut = b.dataset.reg, t0 = b.textContent; b.disabled = true; b.textContent = 'Regenerando…';
+  fetch(URL_API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'regenerar', h: AUTH.h, k: AUTH.k, rut }) })
+    .then(() => { b.textContent = 'Regenerado ✔'; setTimeout(() => { b.disabled = false; b.textContent = t0; }, 6000); })
+    .catch(() => { b.disabled = false; b.textContent = t0; alert('No se pudo regenerar. Revise su conexión e intente de nuevo.'); });
+}
+function notificar(nombre, tel, rut) {
+  const url = new URL('./', location.href).href;
+  const msg = 'Junto con saludar a ' + nombre + ', le informamos que su charla de capacitación de Fibromasa SpA ya está disponible. Para realizarla, ingrese a ' + url + ' con su RUT y su clave. Ante cualquier duda, quedamos atentos. Saludos cordiales.';
+  const asunto = 'Su charla de capacitación · Fibromasa SpA';
+  let n = String(tel || '').replace(/\D/g, ''); if (n.length === 9 && n[0] === '9') n = '56' + n; else if (n.length === 8) n = '569' + n;
+  const wa = 'https://wa.me/' + n + '?text=' + encodeURIComponent(msg), mail = 'mailto:?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(msg);
+  const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML = '<div style="background:#fff;border-radius:16px;padding:18px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px"><b>Notificar charla</b><div style="font-size:13px;color:#6B7280">' + esc(nombre) + (n ? ' · ' + esc(tel) : ' · sin teléfono registrado (elija el contacto al abrir WhatsApp)') + '</div><div style="font-size:13px;background:#F2F2F4;border-radius:10px;padding:10px">' + esc(msg) + '</div><a class="btn az" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + esc(wa) + '">Enviar por WhatsApp</a><a class="btn" style="text-align:center;text-decoration:none;color:#1F2328" href="' + esc(mail) + '">Enviar por correo</a><button class="btn" style="background:#ECEFF1" id="nx">Cerrar</button></div>';
+  document.body.appendChild(o); o.querySelector('#nx').onclick = () => o.remove(); o.onclick = e => { if (e.target === o) o.remove(); };
+}
 function vReportes() {
 const L = D.reportes.filter(r => fRep === 'todos' || (fRep === 'Abierto' ? r.estado !== 'Resuelto' : r.estado === 'Resuelto'));
 $('#cont').innerHTML = `<div class="filtros">${[['Abierto', 'Abiertos'], ['Resuelto', 'Resueltos'], ['todos', 'Todos']].map(([k, t]) => `<button class="chip${fRep === k ? ' on' : ''}" data-r="${k}">${t}</button>`).join('')}</div>

@@ -1062,7 +1062,7 @@
         q.s = k2; })); }
     // ---------- Secciones del inicio
     const SEC = { todos: { id: 'todos', t: 'Para todos', ic: '⭐', c: '#398E39', d: 'Lo que todo el equipo de ' + C.emp + ' debe saber' },
-      faena: { id: 'faena', t: 'Equipos de faena', ic: '🌲', c: '#2E7D32', d: 'Triturador, astillador, Arjes, excavadora y carga de maquinaria' },
+      faena: { id: 'faena', t: 'Equipos de faena', ic: '🌲', c: '#2E7D32', d: 'Triturador, astillador, excavadora y carga de maquinaria' },
       taller: { id: 'taller', t: 'Taller y mantención', ic: '🔧', c: '#6E4223', d: 'Soldadura, bloqueo de equipos, electricidad y herramientas' },
       conductores: { id: 'conductores', t: 'Conductores de camión', ic: '🚚', c: '#1565C0', d: 'Cama baja, piso caminante, carga de maquinaria y conducción' },
       admin: { id: 'admin', t: 'Administración y oficina', ic: '💻', c: '#00838F', d: 'Computador, ergonomía y oficina' } };

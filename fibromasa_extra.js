@@ -6,7 +6,7 @@
     const CFG = {
       'capacitaciones-fibromasa': { emp: 'Fibromasa SpA', secs: ['todos', 'faena', 'taller', 'admin'],
         mover: { herramientas: 'taller', electrico: 'taller', caliente: 'taller', ruido: 'faena', tmert: 'faena', pvd: 'admin', oficina: 'admin' },
-        quitar: ['altura', 'andamios', 'excavaciones', 'maquinas', 'polvo', 'quimicos', 'izaje', 'maquinaria', 'camion_conduccion', 'cama_baja', 'piso_caminante'] },
+        quitar: ['altura', 'andamios', 'excavaciones', 'maquinas', 'polvo', 'quimicos', 'izaje', 'maquinaria', 'camion_conduccion', 'cama_baja', 'piso_caminante', 'arjes'] },
       'capacitaciones-transporteszg': { emp: 'Fibromasa SpA', secs: ['todos', 'conductores'],
         mover: { camion_conduccion: 'conductores' },
         quitar: ['altura', 'andamios', 'excavaciones', 'herramientas', 'maquinas', 'polvo', 'ruido', 'quimicos', 'tmert', 'electrico', 'caliente', 'izaje', 'maquinaria', 'pvd', 'oficina', 'triturador', 'astillador', 'arjes', 'excavadora', 'incendio_forestal', 'mecanico_soldador'] }

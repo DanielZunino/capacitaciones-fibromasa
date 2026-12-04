@@ -82,8 +82,8 @@ input[type=text]:focus { outline:none; border-color:var(--yellow); }
 .dsban svg { width:42%; flex:none; height:auto; display:block; background:#E8EDF2; }
 .dsban .dt { padding:10px 12px; display:flex; flex-direction:column; gap:4px; justify-content:center; }
 .dsban .tag { color:#6E4223; font-size:10px; letter-spacing:2px; } .dsban b { font-size:16px; line-height:1.2; } .dsban small { color:#6B7280; font-size:12px; }
-.logoBar { margin-top:40px; display:flex; align-items:center; gap:14px; background:#fff; border-radius:18px; padding:10px 14px; border-bottom:5px solid #6E4223; }
-.logoBar img { height:64px; width:auto; } .logoBar span { color:#2E7D32; font-weight:bold; font-size:13px; letter-spacing:2px; line-height:1.3; }
+.logoBar { margin-top:40px; display:flex; align-items:center; gap:12px; box-sizing:border-box; max-width:100%; overflow:hidden; background:#fff; border-radius:18px; padding:10px 14px; border-bottom:5px solid #6E4223; }
+.logoBar img { height:44px; width:auto; max-width:48%; object-fit:contain; flex:0 0 auto; } .logoBar span { color:#2E7D32; font-weight:bold; font-size:11px; letter-spacing:1px; line-height:1.3; min-width:0; flex:1 1 0; overflow-wrap:anywhere; }
 .ruta { background:#fff; color:#1F2328; border-radius:18px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; border-left:8px solid #6E4223; }
 .ruta .rq { font-size:15px; line-height:1.4; color:#30363D; } .ruta .rrow { display:flex; gap:8px; } .ruta input[type=text] { background:#F7F3F4; color:#1F2328; border-color:#E3CDD2; flex:1; }
 .ruta .btn.sm { width:auto; padding:12px 14px; font-size:15px; background:#6E4223; color:#fff; white-space:nowrap; }
@@ -175,14 +175,14 @@ body.conaviso .wrap { padding-bottom:250px; }
 #vozMenu .vmO b { display:block; font-size:16px; } #vozMenu .vmO span { color:var(--muted); font-size:13px; }
 #vozMenu .vmO.on { border-color:var(--yellow); } #vozMenu .vmN { color:var(--muted); font-size:11.5px; line-height:1.35; margin:2px 4px; }
 </style>
-<script>window.NOMBRE_ORDEN_BASE="NA";</script><script src="nombre_pila.js?v=1"></script></head>
+</head>
 <body>
 <button class="mute" id="bMute" aria-label="Sonido">🔊</button>
 <button class="inicio" id="bInicio">⌂ Inicio</button>
 
 <!-- INICIO: TEMAS -->
 <section id="s-home" class="screen on"><div class="wrap">
-  <div class="logoBar"><img alt="Fibromasa SpA" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMTEwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjExMCIgcng9IjE0IiBmaWxsPSIjMzc0NzRGIi8+PHRleHQgeD0iMjAwIiB5PSI1MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iODAwIiBmb250LXNpemU9IjQwIiBmaWxsPSIjZmZmIj5GSUJST01BU0E8L3RleHQ+PHRleHQgeD0iMjAwIiB5PSI4OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNjAwIiBmb250LXNpemU9IjIyIiBmaWxsPSIjZmZmIiBsZXR0ZXItc3BhY2luZz0iMyI+U1BBPC90ZXh0Pjwvc3ZnPg=="><span>CAPACITACIONES<br>DE SEGURIDAD</span></div>
+  <div class="logoBar"><img alt="Fibromasa SpA" src="data:image/png;base64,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"><span>CAPACITACIONES<br>DE SEGURIDAD</span></div>
   <h1>Aprende, cuídate y llega bien a tu casa</h1>
   <p>Elige la capacitación de hoy. Aprendes en pocos minutos, respondes una evaluación y, si apruebas, recibes tu <b style="color:#fff">diploma</b>.</p>
   <button class="dsban" id="bDS44"></button>
@@ -5856,7 +5856,7 @@ function esAntiguo(d) {
   return iso < CORTE_V2;
 }
 // ===== Lógica =====
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw0qOCpTHk98I0DIb07bX8lxGog82_leEJnnaV8R3aYadm11L22aEqSaNmVA-_i2ve_Cg/exec';
+const SCRIPT_URL = 'PENDIENTE URL SERVIDOR FIBROMASA';
 const RELATOR = { nombre:'Daniel Zunino Urrutia', cargo:'Asesor en Prevención de Riesgos', reg:'Reg. BB/P-226', emp:'Integra Prevención SpA' };
 const EXIGENCIA = 0.6;
 const DUR_DEF = 60; // minutos de la sesión presencial con el relator (se puede cambiar por tema con dur:)
@@ -6150,7 +6150,7 @@ function ds44Estado() {
 function ds44Render() {
   const E = ds44Estado(); st.E = E;
   const min = DS44.modulos.filter(m => E.done[m.id]).reduce((a, m) => a + m.dur, 0);
-  let h = `<h2>Hola, ${nombrePila(st.name)}</h2>`;
+  let h = `<h2>Hola, ${st.name.split(' ')[0]}</h2>`;
   if (E.cert) {
     const renovar = E.cert.venceTs - Date.now() < DS44.ventanaDias * DAY;
     h += `<div class="vok"><b>✔ Tienes el curso DS 44 vigente</b>Certificado ${E.cert.codigo} · emitido el ${E.cert.fecha} · vigente hasta el <b style="display:inline;font-size:15px">${E.cert.vence}</b>.</div>
@@ -6171,7 +6171,7 @@ function ds44Render() {
   document.querySelectorAll('.mrow').forEach(b => b.onclick = () => ds44StartMod(DS44.modulos.find(m => m.id === b.dataset.id)));
   if ($('bDsCert')) $('bDsCert').onclick = ds44Sign;
   window.scrollTo(0, 0);
-  const nom = nombrePila(st.name);
+  const nom = st.name.split(' ')[0];
   if (E.n === DS44.modulos.length) guiar(`¡${nom}, completaste los seis módulos! Toca aquí para firmar y obtener tu certificado.`, 'bDsCert', 'CERTIFICADO', '');
   else { const pend = document.querySelector('.mrow:not(.ok)');
     guiar(E.n ? `Hola ${nom}. Llevas ${E.n} de 6 módulos. Elige el módulo que harás hoy con el relator.` : `Hola ${nom}. Este curso tiene seis módulos y tienes un mes para completarlos. Elige el módulo que harás hoy con el relator.`, pend, 'EMPIEZA AQUÍ', ''); }
@@ -6351,14 +6351,14 @@ function sesTitulo(s) { return s.mode === 'ds44' ? 'Curso DS 44 · Módulo ' + (
 function sesOfrecer(s) {
   const n = s.mode === 'ds44' ? ds44Learn(DS44.modulos.find(m => m.id === s.id)).length : TOPICS.find(t => t.id === s.id).learn.length;
   const donde = s.fase === 'quiz' ? 'en la evaluación (pregunta ' + (s.qi + 1) + ')' : 'en la tarjeta ' + (s.li + 1) + ' de ' + n;
-  $('zBody').innerHTML = `<h2>Hola, ${nombrePila(s.name)}</h2>
+  $('zBody').innerHTML = `<h2>Hola, ${s.name.split(' ')[0]}</h2>
     <div class="vok"><b>Tienes una capacitación a medias</b>${sesTitulo(s)}<br>Quedaste ${donde}.</div>
     <button class="btn" id="bSesSi">Continuar donde quedé</button>
     <button class="btn ghost" id="bSesNo">Empezar otra cosa</button>`;
   show('s-resume');
   $('bSesSi').onclick = () => sesRetomar(s);
   $('bSesNo').onclick = () => { sesBorrar(); location.href = location.pathname; };
-  VOZ.say('Hola ' + nombrePila(s.name) + '. Quedaste ' + donde + '. Toca continuar para seguir donde quedaste.', () => GUIA.at('bSesSi', 'CONTINUAR'));
+  VOZ.say('Hola ' + s.name.split(' ')[0] + '. Quedaste ' + donde + '. Toca continuar para seguir donde quedaste.', () => GUIA.at('bSesSi', 'CONTINUAR'));
 }
 async function sesRetomar(s) {
   Object.assign(st, { repaso: !!s.repaso, mode: s.mode, name: s.name, rut: s.rut, hash: s.hash, li: s.li, qi: s.qi, ok: s.ok, errors: s.errors || [], attempts: s.attempts || 1, start: s.start });
@@ -6398,7 +6398,7 @@ async function entrarTema() {
   $('zBody').innerHTML = '<p>Revisando tu registro…</p>'; show('s-resume');
   const ap = await temaAprobado();
   if (!ap) { st.repaso = false; return startLearn(); }
-  const nom = nombrePila(st.name);
+  const nom = st.name.split(' ')[0];
   $('zBody').innerHTML = `<h2>Hola, ${nom}</h2>
     <div class="vok"><b>✔ Ya aprobaste este tema</b>${st.topic.title}<br>Aprobado el ${ap.fecha} con nota ${ap.nota}. Tu diploma está registrado con el código ${ap.codigo}.</div>
     <a class="btn" id="bVerDip" style="text-align:center;text-decoration:none" href="${valUrl(ap.codigo)}">Ver mi diploma</a>
@@ -7560,7 +7560,7 @@ function esAntiguo() { return false; }   // Constructor no tiene diplomas de la 
 
 // ---- Mi ruta
 let RUTA = null;   // { persona, aprob: {tema_id: {nota, fecha}} }
-const primerNombre = n => nombrePila(n);
+const primerNombre = n => String(n || '').trim().split(/\s+/)[0] || '';
 function esMia(t) { const p = RUTA && RUTA.persona; if (!p) return false; return t.sec === 'todos' || p.secs.includes(t.sec) || (p.extra || []).includes(t.id); }
 const secMia = s => !!(RUTA && RUTA.persona && (s.id === 'todos' || RUTA.persona.secs.includes(s.id)));
 const abiertas = {};
@@ -7824,19 +7824,6 @@ window.MARCA = window.MARCA || { nombre: 'Fibromasa SpA', c1: (getComputedStyle(
     };
     try { captureSig = capturar; } catch (e) {} window.captureSig = capturar;
   } catch (e) { console.log('firma natural: ' + e); }
-})();
-</script>
-<script src="integra-auth.js?v=2"></script>
-<script>
-(function(){
-  IntegraAuth.init({sistema:'capacitaciones-fibromasa',grupo:'fibromasa',empresa:'Fibromasa',microsoft:false,
-    alIngresar:async function(rut,clave){await identificar(rut,false,clave);return !!(RUTA&&RUTA.persona);}});
-  var oid=identificar;
-  identificar=async function(rut,sil,clave){var r=await oid.apply(this,arguments);
-    try{if(!sil&&RUTA&&RUTA.persona&&clave)IntegraAuth.vincular(RUTA.rut,String(clave).trim());}catch(e){} return r;};
-  var orh=renderHome;
-  renderHome=function(){orh.apply(this,arguments);var f=document.querySelector('#ruta form.login');if(f)IntegraAuth.montar(f.parentNode);};
-  var f0=document.querySelector('#ruta form.login');if(f0)IntegraAuth.montar(f0.parentNode);
 })();
 </script>
 </body></html>
